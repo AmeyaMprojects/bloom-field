@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bloom Field</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #ff4f8b;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+    }
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      font: 600 13px/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: lowercase;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ui-bg, rgba(120, 0, 70, 0.35));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+    #hint.gone { opacity: 0; }
+    body.over-sun canvas { cursor: grab; }
+    body.grabbing canvas { cursor: grabbing; }
+    #sky-label {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -6px);
+      font: 600 12px/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: lowercase;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--ui-bg, rgba(120, 0, 70, 0.35));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    #sky-label.on { opacity: 1; transform: translate(-50%, 0); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="sun-slider" class="sr-only" role="slider" tabindex="0"
+       aria-label="Time of day: move the sun to change the theme"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="72"></div>
+  <div id="sky-label" aria-live="polite"></div>
+  <div id="hint">grab the sun and drag it across the sky</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js"></script>
+  <script>window.p5 || document.write('<script src="lib/p5.min.js"><\/script>');</script>
+  <script src="sketch.js"></script>
+</body>
+</html>
