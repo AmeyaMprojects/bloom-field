@@ -2,7 +2,7 @@
 
 A generative meadow packed with glowing flowers that sway in the wind, built with p5.js.
 
-**Live:** https://ameyamprojects.github.io/bloom-field-site-claude/
+**Live:** https://ameyamprojects.github.io/bloom-field/
 
 ## How to use it
 
