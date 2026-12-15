@@ -123,6 +123,11 @@ new p5((p) => {
   let petals = [];
   let horizon, baseR;
   let t = 0;
+  // prefers-reduced-motion: calm the sway and drift instead of freezing the scene.
+  // Pointer gusts still work, since the visitor asks for those.
+  const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let motion = reduceMQ.matches ? 0.35 : 1;
+  reduceMQ.addEventListener?.('change', () => { motion = reduceMQ.matches ? 0.35 : 1; });
   let fade = null;        // { img, a } snapshot of the previous theme
   let pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, last: 0 };
   let hintEl, hintTimer, uiTimer;
@@ -905,8 +910,9 @@ new p5((p) => {
 
   p.draw = () => {
     const dt = Math.min(p.deltaTime / 1000, 1 / 20);
-    t += dt;
+    t += dt * motion;
     const k = dt * 60;   // frame-rate independence factor
+    const km = k * motion;   // k, slowed for motion that runs on its own
 
     // pointer gust decays when idle
     pointer.vx *= Math.pow(0.9, k);
@@ -949,7 +955,7 @@ new p5((p) => {
         f.vel *= damp;
         f.lean += f.vel * k;
         headPos(f);
-        f.spin += (f.spinV + f.lean * 0.15) * dt;
+        f.spin += (f.spinV + f.lean * 0.15) * dt * motion;
       }
 
       drawStems(ctx, row);
@@ -962,10 +968,10 @@ new p5((p) => {
     for (let i = 0; i < petals.length; i++) {
       const pt = petals[i];
       const w = windAt(pt.x, pt.y, t);
-      pt.x += (1.2 + w * 6 + pointer.vx * 0.05) * pt.s * k;
-      pt.y += (pt.vy + Math.sin(t * 1.3 + pt.flip) * 0.6) * k;
-      pt.rot += pt.rotV * k;
-      pt.flip += 0.08 * k;
+      pt.x += (1.2 + w * 6 + pointer.vx * 0.05) * pt.s * km;
+      pt.y += (pt.vy + Math.sin(t * 1.3 + pt.flip) * 0.6) * km;
+      pt.rot += pt.rotV * km;
+      pt.flip += 0.08 * km;
       if (pt.x > W + 40 || pt.y < horizon - 60 || pt.y > H + 40) Object.assign(pt, newPetal(false));
       const fx = Math.cos(pt.flip) * pt.s, c = Math.cos(pt.rot), s = Math.sin(pt.rot);
       ctx.setTransform(c * fx, s * fx, -s * pt.s, c * pt.s, pt.x, pt.y);
@@ -979,8 +985,8 @@ new p5((p) => {
     for (let i = 0; i < pollen.length; i++) {
       const q = pollen[i];
       const w = windAt(q.x, q.y, t);
-      q.x += (0.4 + w * 2.2) * q.z * k + pointer.vx * 0.02 * q.z;
-      q.y += (Math.sin(t * 0.9 + q.tw) * 0.35 - 0.12) * q.z * k;
+      q.x += (0.4 + w * 2.2) * q.z * km + pointer.vx * 0.02 * q.z;
+      q.y += (Math.sin(t * 0.9 + q.tw) * 0.35 - 0.12) * q.z * km;
       if (q.x > W + 10) { q.x = -10; q.y = rand(horizon * 0.4, H); }
       if (q.x < -10) q.x = W + 10;
       if (q.y < horizon * 0.3) q.y = H;
